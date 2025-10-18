@@ -6,7 +6,7 @@
 # Usage: ./conotify.sh <domain> <subdomain>
 # Example: ./conotify.sh example.com www
 # ルートドメインを指定する場合は、subdomainに"@"を指定します。
-# ./conotify.sh example.com "\@"
+# ./conotify.sh example.com "@"
 # 
 # このスクリプトによって自宅サーバーのIPアドレスが変更された際に、ConoHa DNSのAレコードを自動的に更新できます。
 # 自宅にWireGuard VPNサーバーを立てている場合等、外出先から自宅サーバーに接続するために便利です。
