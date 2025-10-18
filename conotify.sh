@@ -52,10 +52,21 @@ public_ip() {
 }
 
 add_dns_rr() {
-  conoha-dns -ar "$DOMAIN" "$SUBDOMAIN" A "$ip" || update_dns_rr || return 1
+  conoha-dns -ar "$DOMAIN" "$SUBDOMAIN" A "$ip" > /dev/null 2>&1 || update_dns_rr || return 1
 }
 
 update_dns_rr() {
+  RR_ID=$(conoha-dns -l "$DOMAIN" | grep "$SUBDOMAIN" | awk '{print $1}')
+  if [ -z "$RR_ID" ]; then
+    echo "なんだか、レコードが見つからないにょ。。。:$SUBDOMAIN.$DOMAIN"
+    return 1
+  fi
+
+  grep -qi "$ip" <<< "$(conoha-dns -l "$DOMAIN" | grep -e "$RR_ID" -e "$SUBDOMAIN" -e "$ip")" && {
+    echo "IPアドレスは変更されていません。:$ip"
+    return 0
+  }
+  
   conoha-dns -l "$DOMAIN" | grep "$SUBDOMAIN" | awk '{print $1}' | xargs -I {} conoha-dns -ur "$DOMAIN" {} --new-data "$ip" || return 1
 }
 
