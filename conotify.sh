@@ -52,7 +52,11 @@ public_ip() {
 }
 
 add_dns_rr() {
-  conoha-dns -ar "$DOMAIN" "$SUBDOMAIN" A "$ip" > /dev/null 2>&1 || update_dns_rr || return 1
+  conoha-dns -l "$DOMAIN" | grep "$SUBDOMAIN" > /dev/null 2>&1 && {
+    echo "レコードが存在します。更新を試みます。:$SUBDOMAIN.$DOMAIN"
+    update_dns_rr || return 1
+    return 0
+  }
 }
 
 update_dns_rr() {
